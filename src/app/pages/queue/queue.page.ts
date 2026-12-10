@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { PharmacyApiService } from '../../core/services/pharmacy-api.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -11,12 +11,11 @@ import { hudaStatusBadge, hudaWaitLabel, type HudaBadgeVariant } from '../../sha
   styleUrls: ['./queue.page.scss'],
   standalone: false,
 })
-export class QueuePage implements OnInit, OnDestroy {
-  tasks: any[] = [];
+export class QueuePage implements OnInit {
   q = '';
   loading = false;
   error = '';
-  private poll?: ReturnType<typeof setInterval>;
+  private searchTasks: any[] = [];
 
   constructor(
     private api: PharmacyApiService,
@@ -27,19 +26,27 @@ export class QueuePage implements OnInit, OnDestroy {
 
   ngOnInit() {
     void this.refresh();
-    this.poll = setInterval(() => void this.refresh(), 10_000);
   }
 
-  ngOnDestroy() {
-    if (this.poll) clearInterval(this.poll);
+  /** Shared shell list, or the current search when a query is typed. */
+  get tasks(): any[] {
+    return this.q ? this.searchTasks : this.counter.tasks();
+  }
+
+  get visibleError(): string {
+    return this.error || (this.q ? '' : this.counter.queueError());
   }
 
   async refresh(event?: CustomEvent) {
     if (!this.tasks.length || event) this.loading = true;
     this.error = '';
     try {
-      this.tasks = await this.api.listTasks(undefined, this.q || undefined);
-      this.counter.setPending(this.pendingCount);
+      if (this.q) {
+        this.searchTasks = await this.api.listTasks(undefined, this.q);
+      } else {
+        this.searchTasks = [];
+        await this.counter.refresh();
+      }
       try {
         const collect = await this.api.listCollectBills('unpaid,partial');
         this.counter.setCollect(collect.length);

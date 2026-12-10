@@ -1,4 +1,5 @@
-import { Component, computed } from '@angular/core';
+import { Component, computed, effect } from '@angular/core';
+import { environment } from '../environments/environment';
 import { AuthService } from './core/services/auth.service';
 import { CounterStateService } from './core/services/counter-state.service';
 import { hudaInitials } from './shared/ui';
@@ -30,6 +31,7 @@ const ALL_PAGES: MenuEntry[] = [
   standalone: false,
 })
 export class AppComponent {
+  readonly appVersion = environment.appVersion;
   readonly loggedIn = computed(() => this.auth.sessionState() !== null);
   readonly clinicName = computed(() => this.auth.sessionState()?.clinic?.name ?? 'Clinic');
   readonly memberName = computed(() => this.auth.sessionState()?.user?.name ?? '');
@@ -46,7 +48,12 @@ export class AppComponent {
   constructor(
     public auth: AuthService,
     private counter: CounterStateService
-  ) {}
+  ) {
+    effect(() => {
+      if (this.loggedIn()) this.counter.startPolling();
+      else this.counter.stopPolling();
+    });
+  }
 
   async logout(): Promise<void> {
     await this.auth.logout();

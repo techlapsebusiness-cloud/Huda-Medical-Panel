@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-login',
@@ -9,6 +10,7 @@ import { AuthService } from '../../core/services/auth.service';
   standalone: false,
 })
 export class LoginPage {
+  readonly appVersion = environment.appVersion;
   email = '';
   password = '';
   error = '';
