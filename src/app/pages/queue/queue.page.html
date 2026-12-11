@@ -68,7 +68,7 @@
             <div class="col-head">Token · Patient · Wait</div>
             <ion-list lines="full">
               @for (t of tasks; track t.id) {
-                <ion-item button detail="false" (click)="open(t)">
+                <ion-item [button]="!waitingForBill(t)" detail="false" (click)="open(t)">
                   <huda-avatar slot="start" [name]="t.patientName"></huda-avatar>
                   <ion-label>
                     <h2 class="row-name">
@@ -84,7 +84,10 @@
                   </ion-label>
                   <div class="row-end" slot="end">
                     <span class="wait huda-mono">{{ waitMins(t.createdAt) }}</span>
-                    <huda-badge [label]="t.status" [variant]="badge(t.status)"></huda-badge>
+                    <huda-badge
+                      [label]="statusLabel(t)"
+                      [variant]="badge(waitingForBill(t) ? 'pending' : t.status)"
+                    ></huda-badge>
                   </div>
                 </ion-item>
               }

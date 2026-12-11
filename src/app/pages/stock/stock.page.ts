@@ -74,6 +74,10 @@ export class StockPage implements OnInit {
   async submitReceive() {
     this.error = '';
     this.message = '';
+    if (this.saveBlockReason) {
+      this.error = this.saveBlockReason;
+      return;
+    }
     try {
       await this.api.receiveLot({
         drugId: this.receive.drugId,
@@ -108,6 +112,47 @@ export class StockPage implements OnInit {
 
   private toPaise(rupees: string): number {
     return Math.round(parseFloat(rupees || '0') * 100) || 0;
+  }
+
+  get todayYmd(): string {
+    const today = new Date();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    return `${today.getFullYear()}-${month}-${day}`;
+  }
+
+  get saveBlockReason(): string {
+    if (!this.receive.drugId) return 'Choose a medicine before saving.';
+    if (!String(this.receive.batchNo || '').trim()) return 'Enter a batch number.';
+    const qty = Number(this.receive.qty);
+    if (!Number.isFinite(qty)) return 'Enter a quantity.';
+    if (qty <= 0) return 'Quantity must be greater than zero.';
+    if (this.receive.expiryDate && this.receive.expiryDate < this.todayYmd) {
+      return 'Expiry date is already past.';
+    }
+    const cost = Number(this.costRupees);
+    const selling = Number(this.mrpRupees);
+    if (!String(this.costRupees || '').trim() || !(cost > 0)) {
+      return 'Enter a purchase price greater than zero.';
+    }
+    if (!String(this.mrpRupees || '').trim() || !(selling > 0)) {
+      return 'Enter a selling price greater than zero.';
+    }
+    return '';
+  }
+
+  get canReceive(): boolean {
+    return this.saveBlockReason === '';
+  }
+
+  get priceWarning(): string {
+    const selling = Number(this.mrpRupees);
+    const purchase = Number(this.costRupees);
+    if (!String(this.mrpRupees || '').trim() || !String(this.costRupees || '').trim()) return '';
+    if (!Number.isFinite(selling) || !Number.isFinite(purchase) || !(purchase > 0)) return '';
+    if (selling < purchase) return 'Selling price is below the purchase price.';
+    if (selling > purchase * 5) return 'Selling price is more than five times the purchase price.';
+    return '';
   }
 
   private resetForm() {

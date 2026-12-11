@@ -61,8 +61,22 @@ export class QueuePage implements OnInit {
     }
   }
 
+  waitingForBill(task: any): boolean {
+    return (
+      Boolean(task?.waitingForBillApproval) ||
+      task?.status === 'waiting_bill' ||
+      String(task?.id || '').startsWith('waiting:')
+    );
+  }
+
   open(task: any) {
+    if (!task || this.waitingForBill(task)) return;
     void this.router.navigate(['/dispense', task.id]);
+  }
+
+  statusLabel(task: any): string {
+    if (this.waitingForBill(task)) return 'Waiting for bill approval';
+    return task?.status || '';
   }
 
   get pendingCount(): number {
@@ -79,7 +93,7 @@ export class QueuePage implements OnInit {
 
   /** Oldest open task — the one the counter should serve next. */
   get nextTask(): any | null {
-    const open = this.tasks.filter((t) => t.status !== 'completed');
+    const open = this.tasks.filter((t) => t.status !== 'completed' && !this.waitingForBill(t));
     if (!open.length) return null;
     return open.reduce((oldest, t) =>
       new Date(t.createdAt).getTime() < new Date(oldest.createdAt).getTime() ? t : oldest
@@ -92,7 +106,9 @@ export class QueuePage implements OnInit {
   }
 
   get averageWait(): string {
-    const open = this.tasks.filter((t) => t.status !== 'completed' && t.createdAt);
+    const open = this.tasks.filter(
+      (t) => t.status !== 'completed' && t.createdAt && !this.waitingForBill(t)
+    );
     if (!open.length) return '—';
     const total = open.reduce(
       (sum, t) => sum + (Date.now() - new Date(t.createdAt).getTime()),

@@ -134,16 +134,24 @@
                 class="huda-text-input mono"
                 type="date"
                 name="expiryDate"
+                [min]="todayYmd"
                 [(ngModel)]="receive.expiryDate"
               />
               <p class="huda-hint">Used for FEFO ordering at the counter.</p>
             </div>
           </div>
 
+          @if (priceWarning) {
+            <p class="huda-hint">{{ priceWarning }} You can still save this batch.</p>
+          }
+          @if (saveBlockReason) {
+            <p class="huda-error">{{ saveBlockReason }}</p>
+          }
+
           <ion-button
             class="huda-btn-primary"
             expand="block"
-            [disabled]="!receive.drugId || !receive.batchNo"
+            [disabled]="!canReceive"
             (click)="submitReceive()"
           >
             Receive into inventory
