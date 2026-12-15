@@ -94,3 +94,51 @@
 .rail-next {
   margin-top: var(--card-gap);
 }
+
+.stock-scroll {
+  overflow-x: auto;
+}
+
+.stock-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.stock-table th,
+.stock-table td {
+  padding: 10px 14px;
+  text-align: left;
+  border-top: 1px solid var(--ink-100);
+  vertical-align: top;
+}
+
+.stock-table th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--ink-50);
+}
+
+.stock-name,
+.stock-sub {
+  display: block;
+}
+
+.stock-name {
+  font-weight: 600;
+}
+
+.stock-sub,
+.stock-table .empty {
+  color: var(--text-muted);
+}
+
+.stock-table .num {
+  font-variant-numeric: tabular-nums;
+}
+
+.stock-pager {
+  display: flex;
+  gap: 8px;
+}

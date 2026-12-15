@@ -135,6 +135,7 @@
                 [(ngModel)]="receive.qty"
               />
             </div>
+            @if (receive.drugId) {
             <div class="huda-field">
               <label class="huda-field-label" for="mrp">MRP per unit (₹)</label>
               <input
@@ -159,6 +160,7 @@
                 [(ngModel)]="costRupees"
               />
             </div>
+            }
             <div class="huda-field span-2">
               <label class="huda-field-label" for="barcode">Barcode</label>
               <input
@@ -233,22 +235,49 @@
       </div>
     </div>
 
-    <div class="huda-card huda-card-pad" style="margin-top: 16px">
-      <h2 class="huda-card-title">Medicine stock</h2>
-      <p class="huda-meta">
-        Showing
-        {{ medicineTotal === 0 ? 0 : medicineSkip + 1 }}–{{
-          medicineSkip + medicines.length
-        }}
-        of {{ medicineTotal }}
-      </p>
-      @for (row of medicines; track row.drugId || row.id) {
-        <div class="huda-row">
-          <span>{{ row.brandName || row.brand_name || row.name || 'Medicine' }}</span>
-          <span>{{ row.qtyOnHand ?? row.totalQty ?? 0 }}</span>
-        </div>
-      }
-      <div class="huda-row">
+    <div class="huda-card stock-table" style="margin-top: 16px">
+      <div class="huda-card-pad">
+        <h2 class="huda-card-title">Medicine stock</h2>
+        <p class="huda-meta">
+          Showing
+          {{ medicineTotal === 0 ? 0 : medicineSkip + 1 }}–{{
+            medicineSkip + medicines.length
+          }}
+          of {{ medicineTotal }}
+        </p>
+      </div>
+      <div class="stock-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Medicine</th>
+              <th>Form</th>
+              <th>On hand</th>
+              <th>Batches</th>
+              <th>Nearest expiry</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of medicines; track row.drugId || row.id) {
+              <tr>
+                <td>
+                  <span class="stock-name">{{ row.brandName || row.brand_name || row.name || 'Medicine' }}</span>
+                  <span class="stock-sub">{{ row.genericName || row.generic_name || '—' }} {{ row.strength || '' }}</span>
+                </td>
+                <td>{{ row.dosageForm || row.dosage_form || '—' }}</td>
+                <td class="num">{{ row.totalQty ?? row.qtyOnHand ?? 0 }}</td>
+                <td class="num">{{ row.batchCount ?? '—' }}</td>
+                <td>{{ row.nearestExpiry || '—' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="empty">No medicines in stock yet.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="huda-card-pad stock-pager">
         <ion-button fill="outline" size="small" [disabled]="medicineSkip === 0" (click)="prevMedicines()">
           Previous
         </ion-button>

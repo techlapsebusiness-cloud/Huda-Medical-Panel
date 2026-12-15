@@ -115,10 +115,16 @@
                         +
                       </button>
                     </div>
-                    @if (shortStock(line)) {
+                    @if (!line.drugId && !line.substitutedDrugId) {
+                      <p class="huda-error">This line is not linked to a stock medicine, so it cannot be billed.</p>
+                    } @else if (available(line) <= 0) {
+                      <p class="huda-error">No stock on hand. Price is ₹0.00 until a batch is received.</p>
+                    } @else if (shortStock(line)) {
                       <p class="huda-hint">Only {{ available(line) }} in stock</p>
                     }
-                    <p class="huda-meta">₹{{ rupees(lineEstimatePaise(line)) }}</p>
+                    @if (available(line) > 0 && !lineOos[line.medicineRowId]) {
+                      <p class="huda-meta">₹{{ rupees(lineEstimatePaise(line)) }}</p>
+                    }
                   </div>
 
                   <label class="oos">
@@ -261,12 +267,25 @@
               <ion-button
                 class="huda-btn-primary commit"
                 expand="block"
-                [disabled]="busy"
+                [disabled]="busy || totalToDispense <= 0"
                 (click)="complete()"
               >
                 {{ busy ? 'Saving…' : 'Confirm dispense & bill' }}
               </ion-button>
-              <p class="huda-hint">Stock is decremented FEFO and a medicine bill is issued.</p>
+              @if (totalToDispense <= 0) {
+                <p class="huda-error">Nothing can be dispensed. Confirm stays off until a medicine has stock.</p>
+              } @else {
+                <p class="huda-hint">Stock is decremented FEFO and a medicine bill is issued.</p>
+              }
+              <ion-button
+                class="huda-btn-ghost"
+                expand="block"
+                [disabled]="busy"
+                (click)="skipPatient()"
+              >
+                Skip patient
+              </ion-button>
+              <p class="huda-hint">Skip puts this patient back on the queue without a bill.</p>
             } @else {
               <div class="done-note">
                 <ion-icon name="checkmark-circle-outline"></ion-icon>

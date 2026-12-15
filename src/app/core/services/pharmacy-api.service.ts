@@ -40,6 +40,12 @@ export class PharmacyApiService {
     ).then((r) => r.data);
   }
 
+  releaseTask(id: string) {
+    return firstValueFrom(
+      this.http.post<{ data: any }>(`${this.base()}/dispense-tasks/${id}/release`, {})
+    ).then((r) => r.data);
+  }
+
   dispense(id: string, body: unknown) {
     return firstValueFrom(
       this.http.post<{ data: any }>(

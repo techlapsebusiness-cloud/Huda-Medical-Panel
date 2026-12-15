@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { PharmacyApiService } from '../../core/services/pharmacy-api.service';
 import { CounterStateService } from '../../core/services/counter-state.service';
 import { AlertController, ToastController } from '@ionic/angular';
@@ -31,6 +31,7 @@ export class DispensePage implements OnInit, OnDestroy {
 
   constructor(
     private route: ActivatedRoute,
+    private router: Router,
     private api: PharmacyApiService,
     private counter: CounterStateService,
     private toast: ToastController,
@@ -88,6 +89,19 @@ export class DispensePage implements OnInit, OnDestroy {
     return (this.task?.fefoSuggestions || []).find(
       (s: any) => s.medicineRowId === rowId
     );
+  }
+
+  async skipPatient() {
+    this.busy = true;
+    this.error = '';
+    try {
+      await this.api.releaseTask(this.taskId);
+      await this.router.navigate(['/queue']);
+    } catch (e: any) {
+      this.error = e?.error?.error?.message || 'Could not skip this patient';
+    } finally {
+      this.busy = false;
+    }
   }
 
   async complete() {
@@ -203,8 +217,9 @@ export class DispensePage implements OnInit, OnDestroy {
   }
 
   available(line: any): number {
+    if (!line?.drugId && !line?.substitutedDrugId) return 0;
     const sug = this.suggestion(line.medicineRowId);
-    if (!sug || sug.available == null) return this.remaining(line);
+    if (!sug || sug.available == null) return 0;
     return Math.max(0, Number(sug.available) || 0);
   }
 
@@ -233,6 +248,7 @@ export class DispensePage implements OnInit, OnDestroy {
 
   lineEstimatePaise(line: any): number {
     if (this.lineOos[line.medicineRowId]) return 0;
+    if (this.available(line) <= 0) return 0;
     let left = this.lineQty[line.medicineRowId] ?? 0;
     if (left <= 0) return 0;
     const lots = this.suggestion(line.medicineRowId)?.lots || [];

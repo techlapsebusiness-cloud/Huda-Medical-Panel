@@ -77,6 +77,8 @@ export class StockPage implements OnInit {
   clearPick() {
     this.receive.drugId = '';
     this.selectedName = '';
+    this.mrpRupees = '';
+    this.costRupees = '';
   }
 
   async saveQuick() {
