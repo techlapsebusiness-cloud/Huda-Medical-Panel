@@ -22,6 +22,14 @@ export class StockPage implements OnInit {
   costRupees = '';
   message = '';
   error = '';
+  showQuick = false;
+  quickSaving = false;
+  readonly forms = [
+    'tablet', 'capsule', 'syrup', 'suspension', 'injection', 'drops', 'cream',
+    'ointment', 'gel', 'inhaler', 'powder', 'sachet', 'device', 'other',
+  ];
+  readonly gstRates = [0, 5, 12, 18];
+  quick = { brand_name: '', dosage_form: 'tablet', salt_name: '', strength: '', units_per_pack: 10, gst_rate_pct: 5 };
 
   constructor(private api: PharmacyApiService) {}
 
@@ -69,6 +77,28 @@ export class StockPage implements OnInit {
   clearPick() {
     this.receive.drugId = '';
     this.selectedName = '';
+  }
+
+  async saveQuick() {
+    this.error = '';
+    this.quickSaving = true;
+    try {
+      const created = await this.api.quickAddMedicine({
+        brand_name: this.quick.brand_name,
+        dosage_form: this.quick.dosage_form,
+        composition: [{ salt_name: this.quick.salt_name, strength: this.quick.strength }],
+        units_per_pack: Number(this.quick.units_per_pack),
+        gst_rate_pct: Number(this.quick.gst_rate_pct),
+      });
+      this.pick(created);
+      this.showQuick = false;
+      this.quick = { brand_name: '', dosage_form: 'tablet', salt_name: '', strength: '', units_per_pack: 10, gst_rate_pct: 5 };
+      this.message = 'Medicine added. Quantity below is still in base units.';
+    } catch (e: any) {
+      this.error = e?.error?.error?.message || 'Could not add the medicine';
+    } finally {
+      this.quickSaving = false;
+    }
   }
 
   async submitReceive() {

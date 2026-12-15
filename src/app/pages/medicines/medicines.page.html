@@ -1,0 +1,38 @@
+<ion-content class="huda-page">
+  <div class="huda-page-pad">
+    <huda-page-header
+      title="Medicines"
+      subtitle="Name, on-hand quantity, and rack. This list is read only."
+      eyebrow="Inventory"
+    ></huda-page-header>
+
+    @if (error) {
+      <div class="huda-card huda-card-pad">
+        <p class="huda-error">{{ error }}</p>
+      </div>
+    }
+
+    <div class="huda-card huda-card-pad">
+      <ion-searchbar
+        class="huda-search"
+        [(ngModel)]="q"
+        debounce="350"
+        placeholder="Search name, salt, or barcode"
+        (ionInput)="search()"
+      ></ion-searchbar>
+
+      @if (rows.length) {
+        <div class="pick-list">
+          @for (row of rows; track row.id) {
+            <div class="pick-row">
+              <span class="pick-name">{{ row.brand_name }}</span>
+              <span class="pick-sub">On hand {{ row.on_hand ?? 0 }} · Rack {{ row.rack_location || '—' }}</span>
+            </div>
+          }
+        </div>
+      } @else if (searched && !error) {
+        <p class="huda-hint">No active medicines match.</p>
+      }
+    </div>
+  </div>
+</ion-content>

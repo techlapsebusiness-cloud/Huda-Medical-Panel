@@ -156,6 +156,26 @@ export class PharmacyApiService {
     ).then((r) => r.data);
   }
 
+  searchMasterMedicines(q: string) {
+    let params = new HttpParams().set('limit', '20');
+    if (q.trim()) params = params.set('q', q.trim());
+    return firstValueFrom(
+      this.http.get<{ data: any[] }>(`${this.projectBase()}/medicines/search`, { params })
+    ).then((r) => r.data);
+  }
+
+  quickAddMedicine(body: {
+    brand_name: string;
+    dosage_form: string;
+    composition: { salt_name: string; strength: string }[];
+    units_per_pack: number;
+    gst_rate_pct: number;
+  }) {
+    return firstValueFrom(
+      this.http.post<{ data: any }>(`${this.projectBase()}/medicines/quick`, body)
+    ).then((r) => r.data);
+  }
+
   receiveLot(body: unknown) {
     return firstValueFrom(
       this.http.post<{ data: any }>(`${this.projectBase()}/inventory/lots`, body)

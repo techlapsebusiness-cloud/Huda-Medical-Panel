@@ -41,6 +41,12 @@ const routes: Routes = [
       import('./pages/stock/stock.module').then((m) => m.StockPageModule),
   },
   {
+    path: 'medicines',
+    canActivate: [AuthGuard],
+    loadChildren: () =>
+      import('./pages/medicines/medicines.module').then((m) => m.MedicinesPageModule),
+  },
+  {
     path: 'analytics',
     canActivate: [AuthGuard],
     loadChildren: () =>

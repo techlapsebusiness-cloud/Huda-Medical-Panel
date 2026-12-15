@@ -58,7 +58,7 @@
                 (ionInput)="search()"
               ></ion-searchbar>
 
-              @if (drugs.length) {
+              @if (drugs.length || q.trim()) {
                 <div class="pick-list">
                   @for (d of drugs; track d.id || d._id) {
                     <button type="button" class="pick-row" (click)="pick(d)">
@@ -66,6 +66,48 @@
                       <span class="pick-sub">{{ d.generic_name || d.genericName }}</span>
                     </button>
                   }
+                  <button type="button" class="pick-row" (click)="showQuick = !showQuick">
+                    <span class="pick-name">+ New medicine</span>
+                  </button>
+                </div>
+              }
+              @if (showQuick) {
+                <div class="huda-field-grid">
+                  <div class="huda-field span-2">
+                    <label class="huda-field-label" for="qa-name">Name</label>
+                    <input id="qa-name" class="huda-text-input" [(ngModel)]="quick.brand_name" />
+                  </div>
+                  <div class="huda-field">
+                    <label class="huda-field-label" for="qa-form">Form</label>
+                    <select id="qa-form" class="huda-text-input" [(ngModel)]="quick.dosage_form">
+                      @for (form of forms; track form) {
+                        <option [value]="form">{{ form }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="huda-field">
+                    <label class="huda-field-label" for="qa-gst">GST %</label>
+                    <select id="qa-gst" class="huda-text-input" [(ngModel)]="quick.gst_rate_pct">
+                      @for (rate of gstRates; track rate) {
+                        <option [ngValue]="rate">{{ rate }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="huda-field">
+                    <label class="huda-field-label" for="qa-salt">Salt</label>
+                    <input id="qa-salt" class="huda-text-input" [(ngModel)]="quick.salt_name" />
+                  </div>
+                  <div class="huda-field">
+                    <label class="huda-field-label" for="qa-strength">Strength</label>
+                    <input id="qa-strength" class="huda-text-input" placeholder="650 mg" [(ngModel)]="quick.strength" />
+                  </div>
+                  <div class="huda-field span-2">
+                    <label class="huda-field-label" for="qa-units">Units per pack</label>
+                    <input id="qa-units" class="huda-text-input" type="number" min="1" [(ngModel)]="quick.units_per_pack" />
+                  </div>
+                  <ion-button class="huda-btn-primary" expand="block" [disabled]="quickSaving" (click)="saveQuick()">
+                    Add medicine
+                  </ion-button>
                 </div>
               }
             }
@@ -83,7 +125,7 @@
               />
             </div>
             <div class="huda-field">
-              <label class="huda-field-label" for="qty">Quantity</label>
+              <label class="huda-field-label" for="qty">Quantity (base units)</label>
               <input
                 id="qty"
                 class="huda-text-input mono"

@@ -18,6 +18,7 @@ const ALL_PAGES: MenuEntry[] = [
   { title: 'OTC sale', url: '/otc', icon: 'cart-outline', group: 'counter' },
   { title: 'Barcode lookup', url: '/scanner', icon: 'barcode-outline', group: 'counter' },
   { title: 'Stock / receive', url: '/stock', icon: 'cube-outline', group: 'inventory' },
+  { title: 'Medicines', url: '/medicines', icon: 'search-outline', group: 'inventory' },
   { title: 'Returns', url: '/returns', icon: 'return-down-back-outline', group: 'inventory' },
   { title: 'Analytics', url: '/analytics', icon: 'stats-chart-outline', group: 'business' },
   { title: 'Day close', url: '/day-close', icon: 'calendar-outline', group: 'business' },
