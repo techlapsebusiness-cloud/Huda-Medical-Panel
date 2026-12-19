@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { ViewWillEnter } from '@ionic/angular';
 import { Router } from '@angular/router';
 import { PharmacyApiService } from '../../core/services/pharmacy-api.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -11,10 +12,11 @@ import { hudaStatusBadge, hudaWaitLabel, type HudaBadgeVariant } from '../../sha
   styleUrls: ['./queue.page.scss'],
   standalone: false,
 })
-export class QueuePage implements OnInit {
+export class QueuePage implements OnInit, ViewWillEnter {
   q = '';
   loading = false;
   error = '';
+  skipped: any[] = [];
   private searchTasks: any[] = [];
 
   constructor(
@@ -25,6 +27,10 @@ export class QueuePage implements OnInit {
   ) {}
 
   ngOnInit() {
+    void this.refresh();
+  }
+
+  ionViewWillEnter() {
     void this.refresh();
   }
 
@@ -47,6 +53,7 @@ export class QueuePage implements OnInit {
         this.searchTasks = [];
         await this.counter.refresh();
       }
+      this.skipped = await this.api.listTasks('skipped');
       try {
         const collect = await this.api.listCollectBills('unpaid,partial');
         this.counter.setCollect(collect.length);
@@ -72,6 +79,17 @@ export class QueuePage implements OnInit {
   open(task: any) {
     if (!task || this.waitingForBill(task)) return;
     void this.router.navigate(['/dispense', task.id]);
+  }
+
+  async returnToQueue(task: any, event: Event) {
+    event.stopPropagation();
+    this.error = '';
+    try {
+      await this.api.reopenTask(task.id);
+      await this.refresh();
+    } catch (e: any) {
+      this.error = e?.error?.error?.message || 'Could not return this patient to the queue';
+    }
   }
 
   statusLabel(task: any): string {

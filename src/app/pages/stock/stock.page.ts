@@ -30,6 +30,8 @@ export class StockPage implements OnInit {
   ];
   readonly gstRates = [0, 5, 12, 18];
   quick = { brand_name: '', dosage_form: 'tablet', salt_name: '', strength: '', units_per_pack: 10, gst_rate_pct: 5 };
+  quickErrors: Record<string, string> = {};
+  quickSummary = '';
 
   constructor(private api: PharmacyApiService) {}
 
@@ -81,8 +83,50 @@ export class StockPage implements OnInit {
     this.costRupees = '';
   }
 
+  private strengthOk(value: string) {
+    return /^\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|iu|%|% w\/v|% w\/w)$/i.test(value.trim());
+  }
+
+  private validateQuick() {
+    const next: Record<string, string> = {};
+    if (this.quick.brand_name.trim().length < 2) {
+      next['brand_name'] = 'Enter the medicine name (at least 2 characters).';
+    }
+    if (!this.quick.salt_name.trim()) next['salt_name'] = 'Enter the salt name.';
+    if (!this.quick.strength.trim()) {
+      next['strength'] = 'Enter the strength, for example 650 mg.';
+    } else if (!this.strengthOk(this.quick.strength)) {
+      next['strength'] = 'Use a number and a unit, for example 650 mg.';
+    }
+    const units = Number(this.quick.units_per_pack);
+    if (!Number.isInteger(units) || units < 1) {
+      next['units_per_pack'] = 'Units per pack must be at least 1.';
+    }
+    return next;
+  }
+
+  private showQuickErrors(errors: Record<string, string>) {
+    this.quickErrors = errors;
+    const labels: Record<string, string> = {
+      brand_name: 'Name',
+      salt_name: 'Salt',
+      strength: 'Strength',
+      units_per_pack: 'Units per pack',
+    };
+    const names = [...new Set(Object.keys(errors).map((key) => labels[key] || key))];
+    this.quickSummary = names.length ? `These fields need attention: ${names.join(', ')}.` : '';
+  }
+
   async saveQuick() {
     this.error = '';
+    this.message = '';
+    const local = this.validateQuick();
+    if (Object.keys(local).length) {
+      this.showQuickErrors(local);
+      return;
+    }
+    this.quickErrors = {};
+    this.quickSummary = '';
     this.quickSaving = true;
     try {
       const created = await this.api.quickAddMedicine({
@@ -97,6 +141,22 @@ export class StockPage implements OnInit {
       this.quick = { brand_name: '', dosage_form: 'tablet', salt_name: '', strength: '', units_per_pack: 10, gst_rate_pct: 5 };
       this.message = 'Medicine added. Quantity below is still in base units.';
     } catch (e: any) {
+      const details = e?.error?.error?.details;
+      if (Array.isArray(details) && details.length) {
+        const mapped: Record<string, string> = {};
+        for (const item of details) {
+          const path = String(item?.path || '');
+          const message = item?.message || 'Check this field';
+          if (path.includes('salt_name')) mapped['salt_name'] = message;
+          else if (path.includes('strength')) mapped['strength'] = message;
+          else if (path.includes('brand_name')) mapped['brand_name'] = message;
+          else if (path.includes('units_per_pack')) mapped['units_per_pack'] = message;
+        }
+        if (Object.keys(mapped).length) {
+          this.showQuickErrors(mapped);
+          return;
+        }
+      }
       this.error = e?.error?.error?.message || 'Could not add the medicine';
     } finally {
       this.quickSaving = false;

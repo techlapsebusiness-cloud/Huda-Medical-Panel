@@ -96,6 +96,7 @@ export class DispensePage implements OnInit, OnDestroy {
     this.error = '';
     try {
       await this.api.releaseTask(this.taskId);
+      await this.counter.refresh();
       await this.router.navigate(['/queue']);
     } catch (e: any) {
       this.error = e?.error?.error?.message || 'Could not skip this patient';

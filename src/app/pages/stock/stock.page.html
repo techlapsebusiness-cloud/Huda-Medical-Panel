@@ -73,9 +73,15 @@
               }
               @if (showQuick) {
                 <div class="huda-field-grid">
+                  @if (quickSummary) {
+                    <p class="huda-error span-2">{{ quickSummary }}</p>
+                  }
                   <div class="huda-field span-2">
                     <label class="huda-field-label" for="qa-name">Name</label>
                     <input id="qa-name" class="huda-text-input" [(ngModel)]="quick.brand_name" />
+                    @if (quickErrors['brand_name']) {
+                      <p class="huda-error">{{ quickErrors['brand_name'] }}</p>
+                    }
                   </div>
                   <div class="huda-field">
                     <label class="huda-field-label" for="qa-form">Form</label>
@@ -96,14 +102,23 @@
                   <div class="huda-field">
                     <label class="huda-field-label" for="qa-salt">Salt</label>
                     <input id="qa-salt" class="huda-text-input" [(ngModel)]="quick.salt_name" />
+                    @if (quickErrors['salt_name']) {
+                      <p class="huda-error">{{ quickErrors['salt_name'] }}</p>
+                    }
                   </div>
                   <div class="huda-field">
                     <label class="huda-field-label" for="qa-strength">Strength</label>
                     <input id="qa-strength" class="huda-text-input" placeholder="650 mg" [(ngModel)]="quick.strength" />
+                    @if (quickErrors['strength']) {
+                      <p class="huda-error">{{ quickErrors['strength'] }}</p>
+                    }
                   </div>
                   <div class="huda-field span-2">
                     <label class="huda-field-label" for="qa-units">Units per pack</label>
                     <input id="qa-units" class="huda-text-input" type="number" min="1" [(ngModel)]="quick.units_per_pack" />
+                    @if (quickErrors['units_per_pack']) {
+                      <p class="huda-error">{{ quickErrors['units_per_pack'] }}</p>
+                    }
                   </div>
                   <ion-button class="huda-btn-primary" expand="block" [disabled]="quickSaving" (click)="saveQuick()">
                     Add medicine

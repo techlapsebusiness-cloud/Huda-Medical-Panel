@@ -96,6 +96,28 @@
         }
       </div>
 
+      @if (skipped.length) {
+        <div class="huda-card" style="margin-top: 16px">
+          <div class="huda-card-pad">
+            <h2 class="huda-card-title">Skipped</h2>
+            <p class="huda-hint">These patients were taken off the waiting queue. Return them when the medicine is in stock.</p>
+          </div>
+          <ion-list lines="full">
+            @for (t of skipped; track t.id) {
+              <ion-item detail="false">
+                <ion-label>
+                  <h2 class="row-name">{{ t.patientName || 'Patient' }}</h2>
+                  <p class="row-meta">{{ t.lines?.length || 0 }} medicines</p>
+                </ion-label>
+                <ion-button slot="end" fill="outline" size="small" (click)="returnToQueue(t, $event)">
+                  Return to queue
+                </ion-button>
+              </ion-item>
+            }
+          </ion-list>
+        </div>
+      }
+
       <div class="huda-rail">
         @if (nextTask) {
           <div class="huda-inverse next-up">
